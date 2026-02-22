@@ -1,0 +1,111 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# mypy
+.mypy_cache/
+.dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# VS Code
+.vscode/
+
+# Mac
+.DS_Store
+
+# Linux
+*~
+
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+
+# Audio and results folders
+/audio/
+/normalized_audio/
+/results/
+/results_SPADE/
+
+# Misc
+*.log
+*.tmp
+*.bak
+
+# Ignore cloudflared binary
+cloudflared
+
+# Ignore data files
+*.json
+*.csv
+*.tsv
+
+# Ignore HTML
+index.html
+
+# Ignore any temp or backup files
+*.swp
+*.swo
+*.orig
+
+# Ignore user folders
+users/
+results/
+results_SPADE/
+normalized_audio/
+audio/
+cloudflared

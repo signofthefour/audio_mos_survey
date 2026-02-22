@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOS Naturalness Survey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .rating-button {
+            transition: all 0.3s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            cursor: pointer;
+        }
+        .rating-button:hover {
+            transform: scale(1.1);
+        }
+        .sample-card {
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 pt-8">
+    <!-- Login Section -->
+    <div id="login-section" class="w-full max-w-md bg-white p-10 rounded-2xl card">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-2">MOS Survey</h1>
+            <p class="text-gray-600 text-sm">Naturalness Mean Opinion Score</p>
+        </div>
+        <input id="username" type="text" placeholder="Enter your username" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg mb-6 focus:outline-none focus:border-purple-500 transition">
+        <button onclick="login()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">Proceed</button>
+    </div>
+
+    <!-- Instructions Section -->
+    <div id="instructions-section" class="hidden w-full max-w-2xl bg-white p-10 rounded-2xl card">
+        <h1 class="text-3xl font-bold text-center mb-8 gradient-text">Instructions</h1>
+        <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded mb-6">
+            <p class="text-gray-700 text-sm font-semibold">In this session, you will evaluate 15 random sets of audio samples.</p>
+        </div>
+        
+        <div class="mb-6">
+            <h2 class="font-bold text-gray-800 mb-3">Rating Scale:</h2>
+            <div class="space-y-2">
+                <div class="flex items-start">
+                    <span class="inline-block bg-red-100 text-red-700 font-bold w-8 h-8 rounded-full flex items-center justify-center mr-3">1</span>
+                    <span class="text-gray-700 pt-1">Not natural at all</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="inline-block bg-orange-100 text-orange-700 font-bold w-8 h-8 rounded-full flex items-center justify-center mr-3">2</span>
+                    <span class="text-gray-700 pt-1">Slightly natural</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="inline-block bg-yellow-100 text-yellow-700 font-bold w-8 h-8 rounded-full flex items-center justify-center mr-3">3</span>
+                    <span class="text-gray-700 pt-1">Moderately natural</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="inline-block bg-blue-100 text-blue-700 font-bold w-8 h-8 rounded-full flex items-center justify-center mr-3">4</span>
+                    <span class="text-gray-700 pt-1">Quite natural</span>
+                </div>
+                <div class="flex items-start">
+                    <span class="inline-block bg-green-100 text-green-700 font-bold w-8 h-8 rounded-full flex items-center justify-center mr-3">5</span>
+                    <span class="text-gray-700 pt-1">Very natural (like human speech)</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-gray-600 text-sm mb-8">You must rate all samples in a set before moving to the next. Your progress will be saved automatically.</p>
+        <button onclick="startSurvey()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">Start Survey</button>
+    </div>
+
+    <!-- Survey Section -->
+    <div id="survey-section" class="hidden w-full max-w-5xl bg-white p-10 rounded-2xl card">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-center gradient-text mb-2">Survey Set <span id="set-number"></span> of <span id="total-sets"></span></h1>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+        <div id="samples-container" class="space-y-8 mb-8"></div>
+        <button onclick="submitRatings()" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">Submit and Next</button>
+    </div>
+
+    <!-- Session Complete Section -->
+    <div id="session-complete-section" class="hidden w-full max-w-2xl bg-white p-10 rounded-2xl card">
+        <div class="text-center mb-8">
+            <img src="thankyou.webp" alt="Thank you" class="w-48 h-48 object-contain mx-auto mb-4 rounded-lg">
+            <h1 class="text-3xl font-bold gradient-text mb-2">Session Complete</h1>
+        </div>
+        <p class="text-gray-700 text-center mb-4">You have completed this session of 10 sets. Your results have been saved successfully.</p>
+        <p class="text-gray-600 text-center text-sm mb-8">To continue with the next session, re-enter your username and start again.</p>
+        <button onclick="restart()" class="w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">Back to Login</button>
+    </div>
+
+    <script>
+        let username = '';
+        let data = {};
+        let allEntries = [];
+        let sessionEntries = [];
+        let currentIndex = 0;
+        let results = {};
+        let currentShuffleMap = [];
+        const entriesPerSession = 10;
+
+        async function loadData() {
+            try {
+                const response = await fetch('/normalized_data.json');
+                data = await response.json();
+                allEntries = Object.entries(data);
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('Failed to load survey data.');
+            }
+        }
+
+        async function login() {
+            username = document.getElementById('username').value.trim();
+            if (!username) {
+                alert('Please enter a username.');
+                return;
+            }
+            try {
+                const response = await fetch(`/results/${username}.json`);
+                if (response.ok) {
+                    results = await response.json();
+                }
+            } catch (error) {
+                console.log('No existing results found, starting fresh.');
+            }
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('instructions-section').classList.remove('hidden');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        async function startSurvey() {
+            await loadData();
+            if (allEntries.length === 0) {
+                alert('No survey data available.');
+                return;
+            }
+            const completedKeys = Object.keys(results);
+            const remainingEntries = allEntries.filter(([key]) => !completedKeys.includes(key));
+            if (remainingEntries.length === 0) {
+                alert('All sets have been rated. Start a new session with a different username.');
+                document.getElementById('instructions-section').classList.add('hidden');
+                document.getElementById('session-complete-section').classList.remove('hidden');
+                return;
+            }
+            // Randomly select 15 entries
+            const shuffledEntries = shuffleArray([...remainingEntries]);
+            sessionEntries = shuffledEntries.slice(0, Math.min(entriesPerSession, remainingEntries.length));
+            document.getElementById('instructions-section').classList.add('hidden');
+            document.getElementById('survey-section').classList.remove('hidden');
+            document.getElementById('total-sets').textContent = sessionEntries.length;
+            currentIndex = 0;
+            showNextSet();
+        }
+
+        function showNextSet() {
+            if (currentIndex >= sessionEntries.length) {
+                finishSession();
+                return;
+            }
+            const [entryKey, entry] = sessionEntries[currentIndex];
+            const audioList = Object.entries(entry).map(([label, path]) => ({ label, path }));
+            currentShuffleMap = shuffleArray([...audioList]);
+            document.getElementById('set-number').textContent = currentIndex + 1;
+            const progressPercent = ((currentIndex) / sessionEntries.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            const container = document.getElementById('samples-container');
+            container.innerHTML = '';
+            currentShuffleMap.forEach((audio, idx) => {
+                const sampleDiv = document.createElement('div');
+                sampleDiv.classList.add('bg-gradient-to-br', 'from-gray-50', 'to-gray-100', 'p-6', 'rounded-xl', 'sample-card', 'hover:shadow-md', 'transition');
+                const colors = ['red', 'orange', 'yellow', 'blue', 'green'];
+                sampleDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-gray-800">Sample ${idx + 1}</h2>
+                        <span class="text-xs font-semibold text-gray-500 uppercase">Rate this sample</span>
+                    </div>
+                    <audio controls class="w-full mb-6 rounded-lg" style="accent-color: #667eea;">
+                        <source src="${audio.path}" type="audio/wav">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div class="grid grid-cols-5 gap-2">
+                        ${[1,2,3,4,5].map((score, scoreIdx) => `
+                            <label class="flex flex-col items-center cursor-pointer rating-button">
+                                <input type="radio" name="rating-${idx}" value="${score}" class="hidden peer">
+                                <div class="w-12 h-12 rounded-full bg-${colors[scoreIdx]}-100 border-2 border-${colors[scoreIdx]}-300 flex items-center justify-center peer-checked:bg-${colors[scoreIdx]}-500 peer-checked:border-${colors[scoreIdx]}-600 peer-checked:text-white font-bold transition-all peer-checked:shadow-lg peer-checked:scale-110">
+                                    ${score}
+                                </div>
+                                <span class="text-xs mt-1 text-gray-600 text-center font-semibold">${['Bad', 'Poor', 'OK', 'Good', 'Great'][score-1]}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(sampleDiv);
+            });
+        }
+
+        function submitRatings() {
+            const ratings = [];
+            for (let idx = 0; idx < currentShuffleMap.length; idx++) {
+                const selected = document.querySelector(`input[name="rating-${idx}"]:checked`);
+                if (!selected) {
+                    alert('Please rate all samples.');
+                    return;
+                }
+                ratings.push(parseInt(selected.value));
+            }
+            const [entryKey] = sessionEntries[currentIndex];
+            results[entryKey] = {};
+            currentShuffleMap.forEach((audio, idx) => {
+                results[entryKey][audio.label] = ratings[idx];
+            });
+            currentIndex++;
+            showNextSet();
+        }
+
+        async function finishSession() {
+            document.getElementById('survey-section').classList.add('hidden');
+            document.getElementById('session-complete-section').classList.remove('hidden');
+            await saveResults();
+        }
+
+        async function saveResults() {
+            try {
+                const response = await fetch('/save-results', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, results })
+                });
+                if (!response.ok) throw new Error('Failed to save results');
+            } catch (error) {
+                console.error('Error saving results:', error);
+                alert('Failed to save results. Please try again.');
+            }
+        }
+
+        function restart() {
+            document.getElementById('session-complete-section').classList.add('hidden');
+            document.getElementById('login-section').classList.remove('hidden');
+            username = '';
+            sessionEntries = [];
+            currentIndex = 0;
+            currentShuffleMap = [];
+        }
+    </script>
+</body>
+</html>
